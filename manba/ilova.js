@@ -20,7 +20,7 @@ const preamble = page.slice(0, cut)
 const body = page.slice(cut);
 
 const icons = ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'].map(f => sha(read('icons/' + f))).join('');
-const version = sha(page + sha(read('words.json')) + sha(read('sentences.json')) + sha(read('grammatika.json')) + sha(read('audio/index.json')) + icons).slice(0, 10);
+const version = sha(page + sha(fs.readFileSync(__filename)) + sha(read('words.json')) + sha(read('sentences.json')) + sha(read('grammatika.json')) + sha(read('audio/index.json')) + icons).slice(0, 10);
 const audioVersion = sha(read('audio/index.json')).slice(0, 10);
 
 const html = `<!doctype html>
@@ -53,6 +53,7 @@ img { max-width: 100%; }
 <body>
 ${body}
 <button class="install-btn" id="installBtn" type="button" hidden>⬇ Ilovani oʻrnatish</button>
+<button class="install-btn" id="updateBtn" type="button" hidden>⟳ Yangi versiya tayyor · Yangilash</button>
 <script>
 (() => {
   // App version ${version}
@@ -66,7 +67,22 @@ ${body}
     deferred = null; btn.hidden = true;
   });
   window.addEventListener('appinstalled', () => { btn.hidden = true; });
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  // Yangilanishlar: ilova har ochilganda (fondan qaytganda ham) yangi versiyani tekshiradi.
+  // Yangi versiya oʻrnatilsa: bosh sahifada boʻlsa darhol yangilanadi, aks holda «Yangilash» tugmasi chiqadi.
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => {
+    const hadController = !!navigator.serviceWorker.controller;
+    const upd = document.getElementById('updateBtn');
+    upd.addEventListener('click', () => location.reload());
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      if (!location.hash || location.hash === '#bosh') location.reload(); else upd.hidden = false;
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+  });
 })();
 </script>
 </body>
@@ -114,7 +130,8 @@ self.addEventListener('fetch', e => {
   }
   // Ilovaning oʻz fayllari: avval internetdan (yangilanishlar uchun), boʻlmasa keshdan
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: telefon eski nusxani eslab qolgan boʻlsa ham, serverdan yangisini soʻraydi
+    e.respondWith(fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CORE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));

@@ -2975,9 +2975,10 @@ boot();
 </script>
 
 <button class="install-btn" id="installBtn" type="button" hidden>⬇ Ilovani oʻrnatish</button>
+<button class="install-btn" id="updateBtn" type="button" hidden>⟳ Yangi versiya tayyor · Yangilash</button>
 <script>
 (() => {
-  // App version 40e16199dc
+  // App version ef96bced50
   let deferred = null;
   const btn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
@@ -2988,7 +2989,22 @@ boot();
     deferred = null; btn.hidden = true;
   });
   window.addEventListener('appinstalled', () => { btn.hidden = true; });
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  // Yangilanishlar: ilova har ochilganda (fondan qaytganda ham) yangi versiyani tekshiradi.
+  // Yangi versiya oʻrnatilsa: bosh sahifada boʻlsa darhol yangilanadi, aks holda «Yangilash» tugmasi chiqadi.
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => {
+    const hadController = !!navigator.serviceWorker.controller;
+    const upd = document.getElementById('updateBtn');
+    upd.addEventListener('click', () => location.reload());
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      if (!location.hash || location.hash === '#bosh') location.reload(); else upd.hidden = false;
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+  });
 })();
 </script>
 </body>
