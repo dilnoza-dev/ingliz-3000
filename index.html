@@ -302,6 +302,18 @@ button.chip { cursor: pointer; }
 .hist details summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--accent); }
 .decknav { display: flex; align-items: center; gap: 6px; }
 .steps { margin: 0; padding: 10px 12px; list-style: none; display: flex; flex-direction: column; gap: 6px; background: var(--surface-2); border-radius: 10px; counter-reset: st; font-size: .88rem; color: var(--muted); }
+.howto { background: var(--surface-2); border-radius: 10px; font-size: .88rem; color: var(--muted); }
+.howto > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 44px; }
+.howto > summary::-webkit-details-marker { display: none; }
+.howto > summary .q { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: .75rem; }
+.howto > summary .lbl { flex: none; font-weight: 800; color: var(--ink); }
+.howto > summary .lbl::after { content: ":"; }
+.howto > summary .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.howto > summary::after { content: "▾"; flex: none; color: var(--accent); font-size: 1rem; transition: transform .2s; }
+.howto[open] > summary::after { transform: rotate(180deg); }
+.howto[open] > summary .t, .howto[open] > summary .lbl::after { display: none; }
+.howto[open] > summary .lbl { flex: 1; }
+.howto .steps { background: transparent; padding-top: 0; }
 .steps li { counter-increment: st; display: flex; gap: 8px; align-items: flex-start; }
 .steps li::before { content: counter(st); flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: .72rem; display: grid; place-items: center; }
 .tiles.pulse .tile:not(.used) { animation: tilepulse .9s ease 2; }
@@ -1553,7 +1565,15 @@ function deckNav(name, m) {
     h('span', { class: 'qcount', text: deckCounter(m) }),
     h('button', { class: 'navbtn', type: 'button', 'aria-label': 'Keyingi gap', title: 'Keyingi gap', text: '›', onclick: go(nextSentence) }));
 }
-const howTo = items => h('ol', { class: 'steps', 'aria-label': 'Qanday ishlaydi' }, items.map(t => h('li', null, h('span', { text: t }))));
+// Yoʻriqnoma: yopiq holda bitta qator, bosilsa toʻliq ochiladi (ochiq/yopiqligi shu sessiyada eslab qolinadi)
+let howOpen = false;
+const howTo = items => {
+  const d = h('details', { class: 'howto', open: howOpen },
+    h('summary', null, h('span', { class: 'q', 'aria-hidden': 'true', text: '?' }), h('span', { class: 'lbl', text: 'Qanday bajariladi' }), h('span', { class: 't', text: items[0] })),
+    h('ol', { class: 'steps', 'aria-label': 'Qanday ishlaydi' }, items.map(t => h('li', null, h('span', { text: t })))));
+  d.addEventListener('toggle', () => { howOpen = d.open; });
+  return d;
+};
 const backBtn = (name, m) => m.i > 0 ? h('button', { class: 'btn ghost', type: 'button', text: '‹ Oldingi gap', onclick: () => { if (name === 'talaffuz') stopMic(); prevSentence(name); } }) : null;
 
 function focusChips(s, li) {
@@ -2957,7 +2977,7 @@ boot();
 <button class="install-btn" id="installBtn" type="button" hidden>⬇ Ilovani oʻrnatish</button>
 <script>
 (() => {
-  // App version f287bb351c
+  // App version 40e16199dc
   let deferred = null;
   const btn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
