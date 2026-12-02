@@ -92,9 +92,21 @@ Oʻrnatilgan ilovada mikrofon Android'dagi Chrome orqali ishlaydi. Claude tahlil
 
 Turkum belgilari: `n` ot, `v` feʼl, `a` sifat, `d` ravish, `p` olmosh, `r` predlog, `c` bogʻlovchi, `x` boshqa.
 
-## Claude uchun yoʻriqnoma (skill)
+## Claude uchun yoʻriqnoma (skill va plagin)
 
-`.claude/skills/ingliz-ilova/` — ilovani keyin oʻzgartirish va kengaytirish uchun Claude skilli: loyiha tuzilishi, maʼlumotlar, ovoz, dizayn, funksiyalar, joylash tartibi va sinov skriptlari. Claude Code shu repozitoriyda ishlaganda uni oʻzi oʻqiydi. Yangi narsa qoʻshilganda skill ham yangilanadi (`references/tarix.md` — oʻzgarishlar tarixi).
+Ikki skill bor:
+
+- `.claude/skills/til-platforma/` — **til platformasi**: hamma qilingan ishlar bir joyda — 4000 soʻz, 3388 gap, 40 grammatika mavzusi (manba matnlari ham, tayyor JSON ham), oʻqitish metodikasi, ilova shabloni (yangi til kursini bir buyruqda boshlash), eksport (Anki, Excel/CSV, chop etish uchun roʻyxat) va egasining barcha soʻrovlari tarixi (`references/mehnat-tarixi.md`). Keyingi ishlar `ishlar/` papkasiga qoʻshiladi (`ishlar/_shablon.md`).
+- `.claude/skills/ingliz-ilova/` — shu ilovani keyin oʻzgartirish va kengaytirish uchun: loyiha tuzilishi, maʼlumotlar, ovoz, dizayn, funksiyalar, joylash tartibi va sinov skriptlari (`references/tarix.md` — oʻzgarishlar tarixi).
+
+Claude Code shu repozitoriyda ishlaganda ikkalasini oʻzi oʻqiydi. Boshqa loyihalarda ham ishlatish uchun ikkalasi bitta **plagin** qilib joylangan (`til-platforma`). Claude Code'da oʻrnatish:
+
+```
+/plugin marketplace add dilnoza-dev/ingliz-3000
+/plugin install til-platforma@dilnoza-til
+```
+
+Yangilash: `/plugin marketplace update dilnoza-til` (begona marketpleyslar oʻzi yangilanmaydi). claude.ai va bulutdagi sessiyalar uchun plagin claude.ai → Customize → Plugins boʻlimida qoʻshiladi.
 
 ## Mualliflik va litsenziyalar
 

@@ -1,0 +1,14 @@
+{
+  "name": "dilnoza-til",
+  "description": "dilnoza-dev plaginlari: til oʻrgatish platformasi",
+  "owner": { "name": "dilnoza-dev" },
+  "plugins": [
+    {
+      "name": "til-platforma",
+      "source": "./.claude",
+      "description": "Til oʻrgatish platformasi: «4000 B2» ingliz tili kursi (4000 soʻz, 3388 gap, grammatika), metodika, ilova shabloni va ikkita skill: til-platforma va ingliz-ilova.",
+      "version": "1.0.0",
+      "category": "education"
+    }
+  ]
+}

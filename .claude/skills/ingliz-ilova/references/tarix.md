@@ -19,4 +19,5 @@ Format: `YYYY-MM-DD · commit · what changed — why / user request`.
 - 2026-11-27 · 007a649 · Uy vazifalari: lesson homework, "Vazifa joylash" with share links, automatic checking agent (+ Claude review on claude.ai).
 - 2026-11-28 · fd5ac5d · How-to instructions collapsed to one line.
 - 2026-11-28 · c94cc10 · App picks up new versions when reopened (no-cache fetch, update check on foreground, auto-reload / "Yangilash" button).
-- 2026-12-02 · (this commit) · Project knowledge saved as the `ingliz-ilova` skill.
+- 2026-12-02 · 220b2de · Project knowledge saved as the `ingliz-ilova` skill.
+- 2026-12-02 · (this commit) · `til-platforma` skill: all content (4000 words, 3388 sentences, grammar — sources and built JSON), methodology, app template, export/statistics/bootstrap scripts, full request history. Both skills packaged as one plugin (`.claude/.claude-plugin/plugin.json`, marketplace `.claude-plugin/marketplace.json` named `dilnoza-til`).

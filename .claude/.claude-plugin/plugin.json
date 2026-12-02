@@ -1,0 +1,10 @@
+{
+  "name": "til-platforma",
+  "displayName": "Til platforma",
+  "description": "Oʻzbek tilida soʻzlashuvchilar uchun til oʻrgatish platformasi: «4000 B2» ingliz tili kursining toʻliq kontenti (4000 soʻz, 3388 gap, 40 grammatika mavzusi), metodika, ilova shabloni, yangi til kursini boshlash vositalari va ilovani yuritish boʻyicha skill.",
+  "version": "1.0.0",
+  "author": { "name": "dilnoza-dev", "url": "https://github.com/dilnoza-dev" },
+  "homepage": "https://dilnoza-dev.github.io/ingliz-3000/",
+  "repository": "https://github.com/dilnoza-dev/ingliz-3000",
+  "keywords": ["language-learning", "english", "uzbek", "pwa", "education"]
+}
