@@ -92,6 +92,10 @@ Oʻrnatilgan ilovada mikrofon Android'dagi Chrome orqali ishlaydi. Claude tahlil
 
 Turkum belgilari: `n` ot, `v` feʼl, `a` sifat, `d` ravish, `p` olmosh, `r` predlog, `c` bogʻlovchi, `x` boshqa.
 
+## Claude uchun yoʻriqnoma (skill)
+
+`.claude/skills/ingliz-ilova/` — ilovani keyin oʻzgartirish va kengaytirish uchun Claude skilli: loyiha tuzilishi, maʼlumotlar, ovoz, dizayn, funksiyalar, joylash tartibi va sinov skriptlari. Claude Code shu repozitoriyda ishlaganda uni oʻzi oʻqiydi. Yangi narsa qoʻshilganda skill ham yangilanadi (`references/tarix.md` — oʻzgarishlar tarixi).
+
 ## Mualliflik va litsenziyalar
 
 Ilovani boshqalarga bepul ham, pullik ham tarqatish mumkin. Ishlatilgan materiallar:
