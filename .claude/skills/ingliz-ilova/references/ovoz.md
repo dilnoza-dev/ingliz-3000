@@ -2,7 +2,7 @@
 
 ## Voice and licence
 
-- Engine: **Piper TTS** (MIT). Voice model: **`en_US-ljspeech-high`** (rhasspy/piper-voices, MIT), trained on **LJ Speech** — public domain. The user chose this so the app can be shared or sold freely; do not switch to a voice with a non-commercial dataset (the earlier `en_US-lessac-medium` was dropped for that reason — its Blizzard 2013 licence could not be confirmed).
+- Engine: **Piper TTS** (MIT). Voice model: **`en_US-kristin-medium`** (rhasspy/piper-voices, MIT), US female voice trained on **LibriVox** recordings — public domain. The user chose this so the app can be shared or sold freely; do not switch to a voice with a non-commercial dataset (the earlier `en_US-lessac-medium` was dropped for that reason — its Blizzard 2013 licence could not be confirmed).
 - IPA comes from the **CMU Pronouncing Dictionary** (`cmudict` Python package), converted to IPA in `ovoz.py` (`arpa_to_ipa`, stress marks placed at syllable onsets, secondary stress only before the primary).
 - Credits are shown in Sozlamalar → "Mualliflik va litsenziyalar" and in README.
 
@@ -21,7 +21,7 @@ which ffmpeg || sudo apt-get install -y ffmpeg
 .venv/bin/python manba/ovoz.py --faqat-ipa          # only manba/talaffuz.txt (seconds)
 .venv/bin/python manba/ovoz.py --faqat-qoshimcha    # only x*.mp3: rules, guide words, grammar examples & questions (~3 min)
 .venv/bin/python manba/ovoz.py --sozlarni-qoldir    # everything except word audio
-.venv/bin/python manba/ovoz.py                      # everything (~60 min with ljspeech-high) — run in the background
+.venv/bin/python manba/ovoz.py                      # everything (~1 h) — run in the background
 node manba/build.js && node manba/ilova.js
 ```
 
@@ -30,13 +30,22 @@ Run long generations with `run_in_background` and wait for the completion notifi
 ## Layout (`audio/index.json`)
 
 `{ v, files: [...], w: [[file, start, dur] × 4000], s: [...], ss: [...] (slow), x: { text: [file, start, dur] } }`
-- `w000–w099.mp3`: 40 words per file (2 lessons), length_scale 1.1, 32 kbps.
-- `d000–d099` / `ds000–ds099`: lesson sentences, 2 lessons per file, normal (1.1) and slow (1.45), 24 kbps.
+- `w000–w099.mp3`: 40 words per file (2 lessons), each said as `word.` (with a full stop) at length_scale 1.15 (`WORD_SCALE`), 32 kbps.
+- `d000–d099` / `ds000–ds099`: lesson sentences, 2 lessons per file, normal (`SENT_SCALE` 1.2, ≈2.5 words/s) and slow (`SLOW_SCALE` 1.5, ≈2 words/s), 24 kbps.
 - `s00–s04` / `ss00–ss04`: general sentences, 50 per file.
 - `x00–x02`: extra texts (`EXTRA` list + grammar examples/questions not already in sentences).
 Small files keep phone memory low: the page decodes at 22 050 Hz and keeps at most 4 decoded files; the service worker keeps only the 16 most recently used mp3 (≈2 MB) offline.
 
 Total ≈ 63 MB, 313 files.
+
+## Clarity — choosing the voice and speed (2026-12)
+
+The user reported that every recording was "too fast and unclear" (e.g. the Ustoz word chips). Measured, not guessed:
+- `scripts/ovoz-aniqlik.py` lets a speech recogniser (faster-whisper `small.en`) listen to the shipped clips: % of words recognised exactly, sentence WER, length of short words. Use it before and after any voice change (old version: `git archive HEAD audio words.json sentences.json | tar -x -C <dir>`).
+- Results on 120 words / 30 sentences: LJ Speech (old) 64 % words, WER 4.3 %, short words 0.31 s · **Kristin 85 %, 3.5 %, 0.53 s** · John (male) 83 %, 3.5 %. On a smaller 28-word test: Norman 9/28 (bad), Joe 19/28, LJ Speech 15/28, Kristin 21/28, John 24/28.
+- Pitfalls: LJ Speech says isolated words clipped (`he`→"you", `she`→"shoo"); making it slower (length_scale 1.5–1.8) did **not** help. Slowing Kristin/John beyond ~1.2 for words lowers clarity too. A trailing full stop makes the model finish the word. Cutting the word out of a carrier phrase ("Now, he.") was worse.
+- Permissive English Piper voices (dataset licence from each voice's MODEL_CARD): ljspeech, kristin, norman, john (LibriVox, public domain), joe (CC0), libritts_r (CC BY, but fine-tuned from lessac — avoid). Non-commercial, avoid: lessac, ryan, hfc_female/hfc_male (CC BY-NC-SA). If the user wants a male voice, `en_US-john-medium` is the second choice.
+- Proxy notes: huggingface_hub ignores the proxy CA, so fetch model files with `curl`; faster-whisper's own decoder breaks with the installed `av`, so feed it PCM decoded by ffmpeg (the script does).
 
 ## Pronunciation overrides (in `ovoz.py`)
 

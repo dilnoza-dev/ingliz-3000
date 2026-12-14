@@ -11,8 +11,10 @@ Natija:
     audio/*.mp3, audio/index.json  — dastur ishlatadigan ovozlar
     manba/talaffuz.txt             — har soʻzning IPA yozuvi (build.js uni words.json ga qoʻshadi)
 
-Ovoz: Piper TTS (MIT), en_US-ljspeech-high ovoz modeli (rhasspy/piper-voices, MIT; birinchi ishga tushganda yuklab olinadi).
-Model LJ Speech yozuvlarida oʻqitilgan, ular jamoat mulki (public domain): ovozlarni tijoratda ham erkin ishlatish mumkin.
+Ovoz: Piper TTS (MIT), en_US-kristin-medium ovoz modeli (rhasspy/piper-voices, MIT; birinchi ishga tushganda yuklab olinadi).
+Model LibriVox yozuvlarida oʻqitilgan, ular jamoat mulki (public domain): ovozlarni tijoratda ham erkin ishlatish mumkin.
+Avvalgi en_US-ljspeech-high yakka soʻzlarni juda tez va noaniq aytardi (nutqni tanish sinovida soʻzlarning 64 %i
+toʻgʻri tanildi, Kristin'da 85 %); shuning uchun 2026-12 da almashtirildi.
 Talaffuz yozuvi: CMU Pronouncing Dictionary (AQSh talaffuzi).
 """
 import json
@@ -28,8 +30,11 @@ from piper import PiperVoice, SynthesisConfig
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_DIR = os.environ.get('PIPER_MODEL_DIR', os.path.join(ROOT, '.venv', 'voices'))
-MODEL = 'en_US-ljspeech-high'
-MODEL_URL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/high/'
+MODEL = 'en_US-kristin-medium'
+MODEL_URL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kristin/medium/'
+WORD_SCALE = 1.15   # soʻzlar: sekinroq va aniq (oxiriga nuqta qoʻyiladi — soʻz toʻliq aytiladi)
+SENT_SCALE = 1.2    # gaplar, oddiy tezlik (~2,5 soʻz/soniya)
+SLOW_SCALE = 1.5    # gaplar, sekin (~2 soʻz/soniya); bundan sekini aniqlikni pasaytiradi
 RATE = 22050
 WORDS_PER_FILE = 40       # har bir soʻz fayli = 2 ta dars (kichik fayl telefonda tez ochiladi)
 SENTENCES_PER_FILE = 50
@@ -190,7 +195,9 @@ def synth(voice, text, length_scale, override=None):
     import io
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as w:
-        voice.synthesize_wav('[[ ' + override + ' ]]' if override else text, w,
+        # yakka soʻz/ibora oxiriga nuqta: model uni gap oxiridagidek toʻliq va aniq aytadi
+        spoken = text if re.search(r'[.!?]$', text) else text + '.'
+        voice.synthesize_wav('[[ ' + override + ' ]]' if override else spoken, w,
                              syn_config=SynthesisConfig(length_scale=length_scale))
     buf.seek(0)
     with wave.open(buf, 'rb') as r:
@@ -203,7 +210,7 @@ def synth(voice, text, length_scale, override=None):
     thr = 350
     first = next((i for i, x in enumerate(a) if abs(x) > thr), 0)
     last = next((i for i in range(len(a) - 1, -1, -1) if abs(a[i]) > thr), len(a) - 1)
-    keep = int(0.02 * RATE)
+    keep = int(0.04 * RATE)
     return a[max(0, first - keep):min(len(a), last + keep)]
 
 
@@ -286,7 +293,7 @@ def main():
     elif not only_extra:
         for n in range(0, len(words), WORDS_PER_FILE):
             index['w'].extend(add_chunk('w%03d.mp3' % (n // WORDS_PER_FILE),
-                                        [w[0] for w in words[n:n + WORDS_PER_FILE]], 1.1, VOICE_OVERRIDE))
+                                        [w[0] for w in words[n:n + WORDS_PER_FILE]], WORD_SCALE, VOICE_OVERRIDE))
     # gaplar: umumiylari 50 tadan (s, ss), darslarniki 2 darsdan (d, ds)
     general = [i for i, r in enumerate(sentences) if len(r) < 3 or not r[2]]
     groups = [('s', 'ss', general[n:n + SENTENCES_PER_FILE], '%02d' % (n // SENTENCES_PER_FILE))
@@ -300,12 +307,12 @@ def main():
         groups = []
     for normal, slow, ids, k in groups:
         texts = [sentences[i][0] for i in ids]
-        for key, prefix, scale in (('s', normal, 1.1), ('ss', slow, 1.45)):
+        for key, prefix, scale in (('s', normal, SENT_SCALE), ('ss', slow, SLOW_SCALE)):
             for i, e in zip(ids, add_chunk('%s%s.mp3' % (prefix, k), texts, scale, bitrate=SENTENCE_BITRATE)):
                 index[key][i] = e
     extra = extra_texts(sentences)
     for n in range(0, len(extra), 100):
-        for t, e in zip(extra[n:n + 100], add_chunk('x%02d.mp3' % (n // 100), extra[n:n + 100], 1.1)):
+        for t, e in zip(extra[n:n + 100], add_chunk('x%02d.mp3' % (n // 100), extra[n:n + 100], SENT_SCALE)):
             index['x'][t] = e
     with open(os.path.join(ROOT, 'audio', 'index.json'), 'w', encoding='utf8') as f:
         json.dump(index, f, ensure_ascii=False, separators=(',', ':'))
