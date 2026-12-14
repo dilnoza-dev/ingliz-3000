@@ -35,6 +35,11 @@ MODEL_URL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/k
 WORD_SCALE = 1.15   # soʻzlar: sekinroq va aniq (oxiriga nuqta qoʻyiladi — soʻz toʻliq aytiladi)
 SENT_SCALE = 1.2    # gaplar, oddiy tezlik (~2,5 soʻz/soniya)
 SLOW_SCALE = 1.5    # gaplar, sekin (~2 soʻz/soniya); bundan sekini aniqlikni pasaytiradi
+# Yakka soʻz shakllari, navbat bilan sinaladi. Kristin «soʻz.» (nuqta bilan) aytilganda koʻpincha soʻzdan keyin
+# 1–4 soniya ortiqcha ovoz chiqaradi («March.» 4 s), shuning uchun nuqta ishlatilmaydi; ovoz juda uzun chiqsa
+# keyingi shakl/urinish olinadi (word_clip).
+WORD_FORMS = ('{}!', '{}', '{},')
+WORD_TRIES = 6
 RATE = 22050
 WORDS_PER_FILE = 40       # har bir soʻz fayli = 2 ta dars (kichik fayl telefonda tez ochiladi)
 SENTENCES_PER_FILE = 50
@@ -191,13 +196,11 @@ def ensure_model():
     return path
 
 
-def synth(voice, text, length_scale, override=None):
+def synth(voice, text, length_scale, override=None, form='{}'):
     import io
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as w:
-        # yakka soʻz/ibora oxiriga nuqta: model uni gap oxiridagidek toʻliq va aniq aytadi
-        spoken = text if re.search(r'[.!?]$', text) else text + '.'
-        voice.synthesize_wav('[[ ' + override + ' ]]' if override else spoken, w,
+        voice.synthesize_wav(form.format('[[ ' + override + ' ]]' if override else text), w,
                              syn_config=SynthesisConfig(length_scale=length_scale))
     buf.seek(0)
     with wave.open(buf, 'rb') as r:
@@ -212,6 +215,33 @@ def synth(voice, text, length_scale, override=None):
     last = next((i for i in range(len(a) - 1, -1, -1) if abs(a[i]) > thr), len(a) - 1)
     keep = int(0.04 * RATE)
     return a[max(0, first - keep):min(len(a), last + keep)]
+
+
+def speech_len(a):
+    """soniya: 10 ms oynalardan birinchi va oxirgi baland oyna orasidagi vaqt"""
+    win = int(0.01 * RATE)
+    loud = [i for i in range(0, max(0, len(a) - win), win) if (sum(x * x for x in a[i:i + win]) / win) ** .5 > 350]
+    return (loud[-1] - loud[0] + win) / RATE if loud else 0
+
+
+def is_word(text):
+    return not re.search(r'[.!?,;:]$', text) and len(text.split()) <= 3
+
+
+def word_clip(voice, text, length_scale, override=None):
+    """Yakka soʻz: WORD_FORMS navbat bilan; ovoz soʻz uzunligiga yarasha boʻlsa olinadi, aks holda eng qisqasi."""
+    phones = override or ''.join(''.join(s) for s in voice.phonemize(text))
+    limit = 0.35 + 0.13 * len(re.sub(r'[ˈˌː\s]', '', phones))
+    best = None
+    for k in range(WORD_TRIES):
+        a = synth(voice, text, length_scale, override, WORD_FORMS[k % len(WORD_FORMS)])
+        n = speech_len(a)
+        if n <= limit:
+            return a
+        if best is None or n < best[0]:
+            best = (n, a)
+    print('  uzunligicha qoldi: %s (%.2f s, chegara %.2f s)' % (text, best[0], limit), file=sys.stderr)
+    return best[1]
 
 
 def write_chunk(name, clips, bitrate='32k'):
@@ -250,7 +280,8 @@ def main():
     index = {'v': 2, 'files': files, 'w': [], 's': [None] * len(sentences), 'ss': [None] * len(sentences), 'x': {}}
     old = None
     only_extra = '--faqat-qoshimcha' in sys.argv
-    if only_extra:
+    only_words = '--faqat-sozlar' in sys.argv   # soʻzlar (w*) va qoʻshimcha (x*); gaplar qoladi
+    if only_extra or only_words:
         # soʻz va gaplar oʻzgarmagan: ularning ovozini qayta yozmaymiz, faqat x*.mp3
         old = json.load(open(os.path.join(ROOT, 'audio', 'index.json'), encoding='utf8'))
         assert len(old['w']) == len(words) and len(old['s']) == len(sentences)
@@ -264,7 +295,8 @@ def main():
                 remap[name] = len(files)
                 files.append(name)
             return [remap[name], e[1], e[2]]
-        index['w'] = [keep(e) for e in old['w']]
+        if not only_words:
+            index['w'] = [keep(e) for e in old['w']]
         index['s'] = [keep(e) for e in old['s']]
         index['ss'] = [keep(e) for e in old['ss']]
         old = None
@@ -274,7 +306,8 @@ def main():
         assert len(old['w']) == len(words)
 
     def add_chunk(name, texts, scale, overrides=None, bitrate='32k'):
-        clips = [synth(voice, t, scale, (overrides or {}).get(t)) for t in texts]
+        clips = [word_clip(voice, t, scale, (overrides or {}).get(t)) if is_word(t)
+                 else synth(voice, t, scale, (overrides or {}).get(t)) for t in texts]
         spans = write_chunk(name, clips, bitrate)
         fi = len(files)
         files.append(name)
@@ -303,7 +336,7 @@ def main():
         if len(r) > 2 and r[2]:
             blocks.setdefault((r[2] - 1) // LESSONS_PER_FILE, []).append(i)
     groups += [('d', 'ds', ids, '%03d' % b) for b, ids in sorted(blocks.items())]
-    if only_extra:
+    if only_extra or only_words:
         groups = []
     for normal, slow, ids, k in groups:
         texts = [sentences[i][0] for i in ids]
