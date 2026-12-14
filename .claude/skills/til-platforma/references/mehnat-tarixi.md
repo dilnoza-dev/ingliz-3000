@@ -33,6 +33,7 @@ Every request the owner made, in order, with the result. Append new entries at t
 27. **Yangilanish.** «Oʻzgarmabti.» → ilova endi har ochilganda yangi versiyani oʻzi tekshiradi va yangilanadi.
 28. **Skill.** «Qilganlaringni skill qilib qoʻy, keyin yana qoʻshimcha kiritamiz.» → `ingliz-ilova` skilli (ilovani yuritish uchun).
 29. **Til platforma.** «/til-platforma skilini yarat, qilgan barcha ishlarimni joyla (4000 soʻz va gaplar), kichkina mehnatlarim ham qolib ketmasin; yoki plagin qilasanmi; keyin yana boshqa ishlarni qoʻshaman.» → shu skill (`til-platforma`): toʻliq kontent, metodika, shablon, tarix; ikkala skill bitta plaginga joylandi.
+30. **Aniq ovoz.** «Bugungi soʻzlarni bossam ovoz chiqyapti, lekin talaffuz yomon va juda tez, umuman tushunib boʻlmaydi»; «qayerda ovoz qoʻygan boʻlsang, hamma yerda shunaqa.» → ovoz nutqni tanish dasturi bilan oʻlchandi (eski ovozda soʻzlarning 61 %i tanildi), ruxsatli ovozlar solishtirildi va hamma ovoz aniqroq, sekinroq Kristin ovozi (LibriVox, jamoat mulki) bilan qayta yozildi: soʻzlar ≈85 %, gaplardagi xato 6,4 % → 2,3 %.
 
 ## Natija (raqamlarda)
 

@@ -587,7 +587,7 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4
   </div>
   <div class="card set-card">
     <h2>Mualliflik va litsenziyalar</h2>
-    <p class="small muted">Ovozlar: Piper TTS va LJ Speech ovozi (jamoat mulki, erkin ishlatiladi). Talaffuz yozuvi: CMU Pronouncing Dictionary. Shriftlar: SIL Open Font License. Soʻzlar, tarjimalar, gaplar va grammatika shu ilova uchun yozilgan.</p>
+    <p class="small muted">Ovozlar: Piper TTS va Kristin ovozi (LibriVox yozuvlari, jamoat mulki, erkin ishlatiladi). Talaffuz yozuvi: CMU Pronouncing Dictionary. Shriftlar: SIL Open Font License. Soʻzlar, tarjimalar, gaplar va grammatika shu ilova uchun yozilgan.</p>
   </div>
 </section>
 
@@ -2978,7 +2978,7 @@ boot();
 <button class="install-btn" id="updateBtn" type="button" hidden>⟳ Yangi versiya tayyor · Yangilash</button>
 <script>
 (() => {
-  // App version ef96bced50
+  // App version c880cf8372
   let deferred = null;
   const btn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });

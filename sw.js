@@ -1,6 +1,6 @@
 // Avtomatik yaratilgan: node manba/ilova.js. Qoʻlda tahrir qilmang.
-const CORE = 'ingliz3000-core-ef96bced50';
-const AUDIO = 'ingliz3000-audio-2cd2df96a8';
+const CORE = 'ingliz3000-core-c880cf8372';
+const AUDIO = 'ingliz3000-audio-0cd1de4525';
 // Telefon xotirasini band qilmaslik uchun faqat oxirgi eshitilgan shuncha ovoz fayli saqlanadi (bir necha MB).
 const AUDIO_KEEP = 16;
 const CORE_FILES = ['./', 'index.html', 'words.json', 'sentences.json', 'grammatika.json', 'audio/index.json', 'manifest.webmanifest',
