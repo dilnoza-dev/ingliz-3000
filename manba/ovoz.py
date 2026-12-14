@@ -35,10 +35,10 @@ MODEL_URL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/k
 WORD_SCALE = 1.15   # soʻzlar: sekinroq va aniq (oxiriga nuqta qoʻyiladi — soʻz toʻliq aytiladi)
 SENT_SCALE = 1.2    # gaplar, oddiy tezlik (~2,5 soʻz/soniya)
 SLOW_SCALE = 1.5    # gaplar, sekin (~2 soʻz/soniya); bundan sekini aniqlikni pasaytiradi
-# Yakka soʻz shakllari, navbat bilan sinaladi. Kristin «soʻz.» (nuqta bilan) aytilganda koʻpincha soʻzdan keyin
-# 1–4 soniya ortiqcha ovoz chiqaradi («March.» 4 s), shuning uchun nuqta ishlatilmaydi; ovoz juda uzun chiqsa
-# keyingi shakl/urinish olinadi (word_clip).
-WORD_FORMS = ('{}!', '{}', '{},')
+# Yakka soʻz shakllari, navbat bilan sinaladi (word_clip). Nutqni tanish sinovi (120 soʻz) va juda uzun chiqish (600 soʻz):
+#   «soʻz.» 88 %, 2 % uzun · «soʻz,» 82 %, 0,7 % · «soʻz!» 79 %, 0,5 % · «soʻz» 68 %, 12 %.
+# Nuqta eng aniq, lekin baʼzan soʻzdan keyin 1–4 s ortiqcha ovoz chiqaradi («March.» doim) — shunda vergul, keyin undov.
+WORD_FORMS = ('{}.', '{}.', '{},', '{},', '{}!', '{}!')
 WORD_TRIES = 6
 RATE = 22050
 WORDS_PER_FILE = 40       # har bir soʻz fayli = 2 ta dars (kichik fayl telefonda tez ochiladi)
