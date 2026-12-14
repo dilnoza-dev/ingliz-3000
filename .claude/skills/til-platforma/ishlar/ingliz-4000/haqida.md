@@ -13,7 +13,7 @@
 | Darslar | 200 (har darsda 20 soʻz) |
 | Gaplar | 3388: 241 umumiy (osondan qiyinga) + 3147 dars gapi (har darsda 11–20 ta, har biri oʻsha dars soʻzini ishlatadi) |
 | Grammatika | 40 mavzu (har biri 5 darsga): tushuntirish, qoida, 3 misol, 4 savol — jami 120 misol, 160 savol |
-| Ovozlar | 313 mp3 (~63 MB): har bir soʻz, har bir gap (oddiy va sekin), grammatika misollari — LJ Speech ovozi, jamoat mulki |
+| Ovozlar | 313 mp3 (~63 MB): har bir soʻz, har bir gap (oddiy va sekin), grammatika misollari — Kristin ovozi (LibriVox), jamoat mulki |
 | Kod | bitta sahifali ilova (~2950 qator), PWA + Claude artifact |
 
 ## Tuzilma
@@ -36,7 +36,7 @@ Soʻz testi (4 variant, tinglash), takrorlash (Leitner), gap tuzish, tarjima (ik
 
 - Boshlangʻich foydalanuvchi uchun: oddiy gaplar, sekin ovoz, «Yordam» tugmalari; daraja sozlamada.
 - Telefondagi Claude ilovasida brauzer ovozi yoʻq → barcha soʻz va gaplar oldindan ovozga yozilgan.
-- Ovoz litsenziyasi: ilovani boshqalarga berish/sotish mumkin boʻlishi uchun jamoat mulki boʻlgan LJ Speech ovoziga oʻtilgan.
+- Ovoz litsenziyasi: ilovani boshqalarga berish/sotish mumkin boʻlishi uchun jamoat mulki boʻlgan LJ Speech ovoziga oʻtilgan; 2026-12 da u tez va noaniq aytgani uchun aniqroq Kristin ovoziga (u ham jamoat mulki) almashtirildi.
 - Dizayn: egasi uchta namunadan ilova belgisining rangidagi qorongʻi dizaynni tanlagan.
 - B2 soʻzlari chastota boʻyicha tanlangan (eng koʻp ishlatiladiganlari birinchi).
 - Telefon xotirasi: ovozlar kichik boʻlaklarda, telefonda faqat oxirgi 16 ta fayl saqlanadi.
